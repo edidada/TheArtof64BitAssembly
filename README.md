@@ -18,6 +18,8 @@
 | `Aoa1WinNASM/` | Windows/NASM 版示例 | `nasm -f win64` + `cl` | `.github/workflows/aoa1-win-nasm.yml` |
 | `ArtOfAsmV1/` | Windows/MASM 版示例（含 `aoalib` 库） | `ml64` + `cl` | `.github/workflows/artofasm-v1.yml` |
 
+正文目录、代码分组以及每个示例清单的功能说明见 [`docs/书籍目录与代码功能.md`](docs/书籍目录与代码功能.md)。
+
 ## 构建与测试
 
 三个目录各自独立，互不依赖：
