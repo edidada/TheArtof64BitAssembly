@@ -43,7 +43,7 @@ foreach ($file in $programs) {
         continue
     }
 
-    & cl /nologo /O2 /utf-8 /EHa "/Fe$exe" (Join-Path $src 'c.cpp') $obj *>> $bl
+    & cl /nologo /O2 /utf-8 /EHa "/Fe$exe" (Join-Path $src 'c.cpp') $obj /link /LARGEADDRESSAWARE:NO *>> $bl
     if ($LASTEXITCODE -ne 0) {
         $results += [pscustomobject]@{ Program = $prog; Stage = 'link'; Detail = (Get-Content $bl -Raw) }
         Write-Host "LINK FAIL: $prog"
@@ -52,7 +52,9 @@ foreach ($file in $programs) {
 
     $out = Join-Path $work "$prog.out"
     $err = Join-Path $work "$prog.err"
-    $p = Start-Process -FilePath $exe -RedirectStandardInput $stdinFile `
+    $progIn = Join-Path $root "ci\inputs\$prog.txt"
+    if (-not (Test-Path $progIn)) { $progIn = $stdinFile }
+    $p = Start-Process -FilePath $exe -RedirectStandardInput $progIn `
             -RedirectStandardOutput $out -RedirectStandardError $err -NoNewWindow -PassThru
     if (-not $p.WaitForExit(25000)) {
         $p.Kill()

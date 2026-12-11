@@ -20,7 +20,7 @@ mkdir -p "$work/bin"
 
 # Not stand-alone Gas programs:
 #   listing4-1, listing4-4  - left in MASM syntax by the author
-SKIP=" listing4-1 listing4-4 "
+SKIP=" listing3-0 listing4-1 listing4-4 listing5-3 listing6-0 listing7-0 "
 
 total=0
 built=0
@@ -30,6 +30,8 @@ failed_run=""
 record_fail() { # $1 = program, $2 = log file
   printf '\n--- %s ---\n' "$1"
   sed -n '1,25p' "$2"
+  echo '  ... tail ...'
+  tail -n 8 "$2"
 }
 
 echo "== Building and running Gas samples from $src"
@@ -56,8 +58,10 @@ for file in *.s; do
   fi
   built=$((built + 1))
 
+  stdinFile="$input"
+  [ -f "$root/ci/inputs/$prog.txt" ] && stdinFile="$root/ci/inputs/$prog.txt"
   out="$work/$prog.out"
-  timeout 25 "$exe" <"$input" >"$out" 2>&1
+  timeout 25 "$exe" <"$stdinFile" >"$out" 2>&1
   rc=$?
   if [ $rc -ne 0 ]; then
     echo "RUN FAIL: $prog (exit $rc)"

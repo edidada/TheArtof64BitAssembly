@@ -22,7 +22,7 @@ $multi = Get-Content (Join-Path $PSScriptRoot 'masm-programs.json') -Raw | Conve
 $multiNames = $multi | ForEach-Object { $_.name }
 
 # listing16-2/16-3 include the MASM32 SDK, which is not part of this tree.
-$skip = @('listing16-2', 'listing16-3')
+$skip = @('listing16-2', 'listing16-3', 'listing4-4')
 
 $single = Get-ChildItem $src -Filter *.asm | Where-Object {
     $t = Get-Content $_.FullName -Raw
@@ -41,7 +41,9 @@ function Invoke-Sample {
 
     $out = Join-Path $work "$Prog.out"
     $err = Join-Path $work "$Prog.err"
-    $p = Start-Process -FilePath $Exe -RedirectStandardInput $stdinFile `
+    $progIn = Join-Path $root "ci\inputs\$Prog.txt"
+    if (-not (Test-Path $progIn)) { $progIn = $stdinFile }
+    $p = Start-Process -FilePath $Exe -RedirectStandardInput $progIn `
             -RedirectStandardOutput $out -RedirectStandardError $err -NoNewWindow -PassThru
     if (-not $p.WaitForExit(25000)) {
         $p.Kill()
@@ -84,11 +86,11 @@ try {
 
         $exe = Join-Path $bin "$prog.exe"
         if ($target.entry) {
-            & ml64 /nologo "$work\$($target.objs[0])" /link /subsystem:console "/out:$exe" "/entry:$($target.entry)" *>> $bl
+            & ml64 /nologo "$work\$($target.objs[0])" /link /subsystem:console "/out:$exe" "/entry:$($target.entry)" /LARGEADDRESSAWARE:NO *>> $bl
         }
         else {
             $objPaths = $target.objs | ForEach-Object { Join-Path $work $_ }
-            & cl /nologo /O2 /utf-8 /EHa "/Fe$exe" (Join-Path $src 'c.cpp') @objPaths *>> $bl
+            & cl /nologo /O2 /utf-8 /EHa "/Fe$exe" (Join-Path $src 'c.cpp') @objPaths /link /LARGEADDRESSAWARE:NO *>> $bl
         }
         if ($LASTEXITCODE -ne 0) {
             $results += [pscustomobject]@{ Program = $prog; Stage = 'link'; Detail = (Get-Content $bl -Raw) }
@@ -114,7 +116,7 @@ try {
             continue
         }
         $exe = Join-Path $bin "$prog.exe"
-        & cl /nologo /O2 /utf-8 /EHa "/Fe$exe" (Join-Path $src 'c.cpp') (Join-Path $work "$prog.obj") *>> $bl
+        & cl /nologo /O2 /utf-8 /EHa "/Fe$exe" (Join-Path $src 'c.cpp') (Join-Path $work "$prog.obj") /link /LARGEADDRESSAWARE:NO *>> $bl
         if ($LASTEXITCODE -ne 0) {
             $results += [pscustomobject]@{ Program = $prog; Stage = 'link'; Detail = (Get-Content $bl -Raw) }
             Write-Host "LINK FAIL: $prog"

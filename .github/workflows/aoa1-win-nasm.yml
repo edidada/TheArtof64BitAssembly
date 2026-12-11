@@ -7,12 +7,14 @@ on:
       - 'Aoa1WinNASM/**'
       - 'ci/nasm.ps1'
       - 'ci/input.txt'
+      - 'ci/inputs/**'
       - '.github/workflows/aoa1-win-nasm.yml'
   pull_request:
     paths:
       - 'Aoa1WinNASM/**'
       - 'ci/nasm.ps1'
       - 'ci/input.txt'
+      - 'ci/inputs/**'
       - '.github/workflows/aoa1-win-nasm.yml'
   workflow_dispatch:
 
