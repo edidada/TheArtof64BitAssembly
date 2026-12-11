@@ -1,0 +1,21 @@
+# Timing benchmarks: the listings measure throughput over millions of
+# iterations (listing11-3/11-4 alone run a 4,000,000,000 x 15 loop).
+# They are assembled and linked, but running them exceeds the CI time
+# budget, so they are not executed.
+listing11-3
+listing11-4
+listing17-1
+listing17-2
+listing17-3
+listing17-4
+listing17-5
+listing17-6
+listing17-7
+listing18-5
+listing18-6
+listing18-7
+listing18-8
+listing18-10
+listing18-11
+listing18-12
+listing19-testScanning

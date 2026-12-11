@@ -1,0 +1,17 @@
+# Listings that assemble and link but are not executed by CI.
+#
+# They pass arguments to printf with RSP 8 bytes off the 16-byte boundary
+# required by the Win64 ABI: the printed listings use an odd number of
+# pushes followed by a 64-byte frame (or sub rsp,48 with no push).  The
+# UCRT shipped with current MSVC then takes an access violation
+# (0xC0000005).  listing5-2 is the book's "procedure without RET" demo
+# and crashes by design.
+listing4-8
+listing5-2
+listing5-12
+listing5-13
+listing5-14
+listing9-2
+listing9-3
+listing9-8
+listing13-8

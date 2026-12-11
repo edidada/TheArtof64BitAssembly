@@ -9,6 +9,7 @@ on:
       - 'ci/masm-programs.json'
       - 'ci/input.txt'
       - 'ci/inputs/**'
+      - 'ci/*.txt'
       - '.github/workflows/artofasm-v1.yml'
   pull_request:
     paths:
@@ -17,6 +18,7 @@ on:
       - 'ci/masm-programs.json'
       - 'ci/input.txt'
       - 'ci/inputs/**'
+      - 'ci/*.txt'
       - '.github/workflows/artofasm-v1.yml'
   workflow_dispatch:
 

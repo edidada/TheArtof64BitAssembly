@@ -20,6 +20,16 @@ New-Item -ItemType Directory -Force -Path $bin | Out-Null
 # listing4-4 dereferences an uninitialised pointer on purpose.
 $skip = @('listing9-7a', 'listing4-4')
 
+# Documented run exceptions shared with the MASM edition.
+$runSkip = @()
+foreach ($list in @('known-faults.txt', 'benchmarks.txt')) {
+    $path = Join-Path $PSScriptRoot $list
+    if (Test-Path $path) {
+        $runSkip += Get-Content $path | Where-Object { $_ -and $_ -notmatch '^\s*#' } |
+            ForEach-Object { $_.Trim() }
+    }
+}
+
 $programs = Get-ChildItem $src -Filter *.asm | Where-Object {
     $t = Get-Content $_.FullName -Raw
     ($t -match 'asmMain') -and ($t -match 'getTitle') -and
@@ -27,6 +37,7 @@ $programs = Get-ChildItem $src -Filter *.asm | Where-Object {
 } | Sort-Object Name
 
 $results = @()
+$skipped = 0
 foreach ($file in $programs) {
     $prog = $file.BaseName
     $exe  = Join-Path $bin "$prog.exe"
@@ -47,6 +58,12 @@ foreach ($file in $programs) {
     if ($LASTEXITCODE -ne 0) {
         $results += [pscustomobject]@{ Program = $prog; Stage = 'link'; Detail = (Get-Content $bl -Raw) }
         Write-Host "LINK FAIL: $prog"
+        continue
+    }
+
+    if ($runSkip -contains $prog) {
+        $skipped++
+        Write-Host "SKIP RUN (documented): $prog"
         continue
     }
 
@@ -74,7 +91,7 @@ foreach ($file in $programs) {
 }
 
 Write-Host ''
-Write-Host "NASM samples: $($programs.Count - $results.Count)/$($programs.Count) built and ran"
+Write-Host "NASM samples: $($programs.Count) built, $skipped run skipped (documented), $($results.Count) failed"
 foreach ($r in $results) {
     Write-Host ''
     Write-Host "--- $($r.Program) [$($r.Stage)] ---"

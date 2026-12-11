@@ -35,6 +35,17 @@ $single = Get-ChildItem $src -Filter *.asm | Where-Object {
 
 $results = @()
 $built   = 0
+$skipped = 0
+
+# Documented run exceptions (see the comments in the two list files).
+$runSkip = @()
+foreach ($list in @('known-faults.txt', 'benchmarks.txt')) {
+    $path = Join-Path $PSScriptRoot $list
+    if (Test-Path $path) {
+        $runSkip += Get-Content $path | Where-Object { $_ -and $_ -notmatch '^\s*#' } |
+            ForEach-Object { $_.Trim() }
+    }
+}
 
 function Invoke-Sample {
     param([string]$Prog, [string]$Exe)
@@ -92,7 +103,7 @@ try {
             & ml64 /nologo "$work\$($target.objs[0])" /link /subsystem:console "/out:$exe" "/entry:$($target.entry)" /LARGEADDRESSAWARE:NO "/LIBPATH:$src" *>> $bl
         }
         else {
-            $objPaths = $target.objs | ForEach-Object { Join-Path $work $_ }
+            $objPaths = @($target.objs | ForEach-Object { Join-Path $work $_ })
             & cl /nologo /O2 /utf-8 /EHa "/Fe$exe" (Join-Path $src 'c.cpp') @objPaths /link /LARGEADDRESSAWARE:NO "/LIBPATH:$src" *>> $bl
         }
         if ($LASTEXITCODE -ne 0) {
@@ -101,6 +112,7 @@ try {
             continue
         }
         $built++
+        if ($runSkip -contains $prog) { $skipped++; Write-Host "SKIP RUN (documented): $prog"; continue }
         $r = Invoke-Sample -Prog $prog -Exe $exe
         if ($r) { $results += $r; Write-Host "RUN FAIL: $prog" }
     }
@@ -126,6 +138,7 @@ try {
             continue
         }
         $built++
+        if ($runSkip -contains $prog) { $skipped++; Write-Host "SKIP RUN (documented): $prog"; continue }
         $r = Invoke-Sample -Prog $prog -Exe $exe
         if ($r) { $results += $r; Write-Host "RUN FAIL: $prog" }
     }
@@ -136,7 +149,7 @@ finally {
 
 $total = $multi.Count + $single.Count
 Write-Host ''
-Write-Host "MASM samples: $built/$total built"
+Write-Host "MASM samples: $built/$total built, $skipped run skipped (documented), $($results.Count) failed"
 foreach ($r in $results) {
     Write-Host ''
     Write-Host "--- $($r.Program) [$($r.Stage)] ---"

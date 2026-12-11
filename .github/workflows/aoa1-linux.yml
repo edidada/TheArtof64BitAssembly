@@ -8,6 +8,7 @@ on:
       - 'ci/linux.sh'
       - 'ci/input.txt'
       - 'ci/inputs/**'
+      - 'ci/*.txt'
       - '.github/workflows/aoa1-linux.yml'
   pull_request:
     paths:
@@ -15,6 +16,7 @@ on:
       - 'ci/linux.sh'
       - 'ci/input.txt'
       - 'ci/inputs/**'
+      - 'ci/*.txt'
       - '.github/workflows/aoa1-linux.yml'
   workflow_dispatch:
 
