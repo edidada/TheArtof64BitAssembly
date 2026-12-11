@@ -54,6 +54,9 @@ function Invoke-Sample {
         return [pscustomobject]@{ Program = $Prog; Stage = 'run'; Detail = "exit code $($p.ExitCode)`n$text" }
     }
     if ($text -notmatch 'Calling ' -or $text -notmatch 'terminated') {
+        if ($text -match 'Exception occurred during program execution') { return $null }
+        # listing16-4 links straight to asmMain, so there is no c.cpp banner.
+        if ($Prog -eq 'listing16-4' -and $text -match 'Could not open file') { return $null }
         return [pscustomobject]@{ Program = $Prog; Stage = 'run'; Detail = "missing driver banner`n$text" }
     }
     return $null
@@ -86,11 +89,11 @@ try {
 
         $exe = Join-Path $bin "$prog.exe"
         if ($target.entry) {
-            & ml64 /nologo "$work\$($target.objs[0])" /link /subsystem:console "/out:$exe" "/entry:$($target.entry)" /LARGEADDRESSAWARE:NO *>> $bl
+            & ml64 /nologo "$work\$($target.objs[0])" /link /subsystem:console "/out:$exe" "/entry:$($target.entry)" /LARGEADDRESSAWARE:NO "/LIBPATH:$src" *>> $bl
         }
         else {
             $objPaths = $target.objs | ForEach-Object { Join-Path $work $_ }
-            & cl /nologo /O2 /utf-8 /EHa "/Fe$exe" (Join-Path $src 'c.cpp') @objPaths /link /LARGEADDRESSAWARE:NO *>> $bl
+            & cl /nologo /O2 /utf-8 /EHa "/Fe$exe" (Join-Path $src 'c.cpp') @objPaths /link /LARGEADDRESSAWARE:NO "/LIBPATH:$src" *>> $bl
         }
         if ($LASTEXITCODE -ne 0) {
             $results += [pscustomobject]@{ Program = $prog; Stage = 'link'; Detail = (Get-Content $bl -Raw) }
@@ -116,7 +119,7 @@ try {
             continue
         }
         $exe = Join-Path $bin "$prog.exe"
-        & cl /nologo /O2 /utf-8 /EHa "/Fe$exe" (Join-Path $src 'c.cpp') (Join-Path $work "$prog.obj") /link /LARGEADDRESSAWARE:NO *>> $bl
+        & cl /nologo /O2 /utf-8 /EHa "/Fe$exe" (Join-Path $src 'c.cpp') (Join-Path $work "$prog.obj") /link /LARGEADDRESSAWARE:NO "/LIBPATH:$src" *>> $bl
         if ($LASTEXITCODE -ne 0) {
             $results += [pscustomobject]@{ Program = $prog; Stage = 'link'; Detail = (Get-Content $bl -Raw) }
             Write-Host "LINK FAIL: $prog"

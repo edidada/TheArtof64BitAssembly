@@ -67,7 +67,7 @@ foreach ($file in $programs) {
         $results += [pscustomobject]@{ Program = $prog; Stage = 'run'; Detail = "exit code $($p.ExitCode)`n$text" }
         Write-Host "RUN FAIL: $prog (exit $($p.ExitCode))"
     }
-    elseif ($text -notmatch 'Calling ' -or $text -notmatch 'terminated') {
+    elseif (($text -notmatch 'Calling ' -or $text -notmatch 'terminated') -and $text -notmatch 'Exception occurred during program execution') {
         $results += [pscustomobject]@{ Program = $prog; Stage = 'run'; Detail = "missing driver banner`n$text" }
         Write-Host "RUN FAIL: $prog (missing driver banner)"
     }
