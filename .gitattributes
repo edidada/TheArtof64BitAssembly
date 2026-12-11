@@ -1,0 +1,14 @@
+* text=auto
+
+# book sources keep their original Windows line endings
+*.asm text eol=crlf
+*.inc text eol=crlf
+*.mak text eol=crlf
+*.bat text eol=crlf
+
+# Gas sources and CI scripts are used on Linux
+*.s text eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.txt text eol=lf

@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+#
+# Build and run the complete sample programs of "The Art of 64-Bit
+# Assembly" Linux/Gas edition (source tree: AoA1Linux).
+#
+# Every source file that defines both asmMain and getTitle is a
+# stand-alone program that links against the book's c.cpp driver.
+# Files that are only fragments, that kept their MASM syntax, or that
+# deliberately fault are listed in SKIP below and are not built.
+#
+# Usage: bash ci/linux.sh
+#
+set -uo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+src="$root/AoA1Linux"
+work="$root/build/linux"
+input="$root/ci/input.txt"
+mkdir -p "$work/bin"
+
+# Not stand-alone Gas programs:
+#   listing4-1, listing4-4  - left in MASM syntax by the author
+SKIP=" listing4-1 listing4-4 "
+
+total=0
+built=0
+failed_build=""
+failed_run=""
+
+record_fail() { # $1 = program, $2 = log file
+  printf '\n--- %s ---\n' "$1"
+  sed -n '1,25p' "$2"
+}
+
+echo "== Building and running Gas samples from $src"
+
+for file in "$src"/*.s; do
+  prog="$(basename "$file" .s)"
+  case "$SKIP" in *" $prog "*) continue ;; esac
+  grep -q 'asmMain' "$file" || continue
+  grep -q 'getTitle' "$file" || continue
+
+  total=$((total + 1))
+  exe="$work/bin/$prog"
+
+  if ! gcc -o "$exe" -fno-pie -no-pie "$src/c.cpp" "$file" -lstdc++ \
+        >"$work/$prog.build.log" 2>&1; then
+    echo "BUILD FAIL: $prog"
+    record_fail "$prog" "$work/$prog.build.log"
+    failed_build="$failed_build $prog"
+    continue
+  fi
+  built=$((built + 1))
+
+  out="$work/$prog.out"
+  timeout 25 "$exe" <"$input" >"$out" 2>&1
+  rc=$?
+  if [ $rc -ne 0 ]; then
+    echo "RUN FAIL: $prog (exit $rc)"
+    record_fail "$prog" "$out"
+    failed_run="$failed_run $prog"
+    continue
+  fi
+  if ! grep -q 'Calling ' "$out" || ! grep -q 'terminated' "$out"; then
+    echo "RUN FAIL: $prog (missing driver banner)"
+    record_fail "$prog" "$out"
+    failed_run="$failed_run $prog"
+  fi
+done
+
+# The two pure syscall programs do not use the C++ driver.
+for prog in hw listing1-1; do
+  total=$((total + 1))
+  if ! gcc -nostdlib -no-pie -o "$work/bin/$prog" "$src/$prog.s" \
+        >"$work/$prog.build.log" 2>&1; then
+    echo "BUILD FAIL: $prog"
+    record_fail "$prog" "$work/$prog.build.log"
+    failed_build="$failed_build $prog"
+    continue
+  fi
+  built=$((built + 1))
+  timeout 25 "$work/bin/$prog" >"$work/$prog.out" 2>&1
+  rc=$?
+  if [ $rc -ne 0 ]; then
+    echo "RUN FAIL: $prog (exit $rc)"
+    record_fail "$prog" "$work/$prog.out"
+    failed_run="$failed_run $prog"
+  fi
+done
+
+echo
+echo "Gas samples: $built/$total built"
+[ -n "$failed_build" ] && echo "build failures:$failed_build"
+[ -n "$failed_run" ] && echo "run failures:$failed_run"
+
+if [ -n "$failed_build$failed_run" ]; then
+  exit 1
+fi
+echo "All Gas samples built and ran successfully."

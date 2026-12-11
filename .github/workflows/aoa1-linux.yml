@@ -1,0 +1,35 @@
+name: AoA1 Linux (Gas)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'AoA1Linux/**'
+      - 'ci/linux.sh'
+      - 'ci/input.txt'
+      - '.github/workflows/aoa1-linux.yml'
+  pull_request:
+    paths:
+      - 'AoA1Linux/**'
+      - 'ci/linux.sh'
+      - 'ci/input.txt'
+      - '.github/workflows/aoa1-linux.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and run Gas samples
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          gcc --version | head -n 1
+          as --version | head -n 1
+
+      - name: Assemble, link and run every sample
+        run: bash ci/linux.sh

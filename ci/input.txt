@@ -1,0 +1,5 @@
+42
+Hello, World!
+-1234567890
+3.14159
+zX9 sample text 0123456789

@@ -1,0 +1,11 @@
+# build output
+build/
+bin/
+*.obj
+*.exe
+*.pdb
+*.ilk
+
+# macOS metadata shipped in the original archives
+.DS_Store
+__MACOSX/

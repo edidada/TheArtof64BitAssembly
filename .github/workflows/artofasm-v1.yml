@@ -1,0 +1,42 @@
+name: ArtOfAsm V1 Windows (MASM)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ArtOfAsmV1/**'
+      - 'ci/masm.ps1'
+      - 'ci/masm-programs.json'
+      - 'ci/input.txt'
+      - '.github/workflows/artofasm-v1.yml'
+  pull_request:
+    paths:
+      - 'ArtOfAsmV1/**'
+      - 'ci/masm.ps1'
+      - 'ci/masm-programs.json'
+      - 'ci/input.txt'
+      - '.github/workflows/artofasm-v1.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and run MASM samples
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up MSVC (cl, link, ml64)
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Show toolchain
+        run: |
+          ml64 /? | Select-Object -First 1
+
+      - name: Assemble, link and run every sample
+        shell: pwsh
+        run: ./ci/masm.ps1
