@@ -13,7 +13,7 @@ $root  = Split-Path -Parent $PSScriptRoot
 $src   = Join-Path $root 'Aoa1WinNASM'
 $work  = Join-Path $root 'build\nasm'
 $bin   = Join-Path $work 'bin'
-$input = Join-Path $root 'ci\input.txt'
+$stdinFile = Join-Path $root 'ci\input.txt'
 New-Item -ItemType Directory -Force -Path $bin | Out-Null
 
 # listing9-7a is a MASM listing that was left in the NASM folder;
@@ -33,9 +33,9 @@ foreach ($file in $programs) {
     $obj  = Join-Path $work "$prog.obj"
     $bl   = Join-Path $work "$prog.build.log"
 
-    & nasm -Ov -f win64 $file.FullName -o $obj *> $bl
+    & nasm -Ov -f win64 "-I$src\\" $file.FullName -o $obj *> $bl
     if ($LASTEXITCODE -ne 0) {
-        & nasm -f win64 $file.FullName -o $obj *>> $bl
+        & nasm -f win64 "-I$src\\" $file.FullName -o $obj *>> $bl
     }
     if ($LASTEXITCODE -ne 0) {
         $results += [pscustomobject]@{ Program = $prog; Stage = 'assemble'; Detail = (Get-Content $bl -Raw) }
@@ -52,7 +52,7 @@ foreach ($file in $programs) {
 
     $out = Join-Path $work "$prog.out"
     $err = Join-Path $work "$prog.err"
-    $p = Start-Process -FilePath $exe -RedirectStandardInput $input `
+    $p = Start-Process -FilePath $exe -RedirectStandardInput $stdinFile `
             -RedirectStandardOutput $out -RedirectStandardError $err -NoNewWindow -PassThru
     if (-not $p.WaitForExit(25000)) {
         $p.Kill()

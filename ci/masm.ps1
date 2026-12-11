@@ -15,7 +15,7 @@ $root  = Split-Path -Parent $PSScriptRoot
 $src   = Join-Path $root 'ArtOfAsmV1'
 $work  = Join-Path $root 'build\masm'
 $bin   = Join-Path $work 'bin'
-$input = Join-Path $root 'ci\input.txt'
+$stdinFile = Join-Path $root 'ci\input.txt'
 New-Item -ItemType Directory -Force -Path $bin | Out-Null
 
 $multi = Get-Content (Join-Path $PSScriptRoot 'masm-programs.json') -Raw | ConvertFrom-Json
@@ -41,7 +41,7 @@ function Invoke-Sample {
 
     $out = Join-Path $work "$Prog.out"
     $err = Join-Path $work "$Prog.err"
-    $p = Start-Process -FilePath $Exe -RedirectStandardInput $input `
+    $p = Start-Process -FilePath $Exe -RedirectStandardInput $stdinFile `
             -RedirectStandardOutput $out -RedirectStandardError $err -NoNewWindow -PassThru
     if (-not $p.WaitForExit(25000)) {
         $p.Kill()
@@ -70,8 +70,11 @@ try {
             if (-not (Test-Path $asmPath)) {
                 $asmPath = (Get-ChildItem $src -Filter $asmName | Select-Object -First 1).FullName
             }
-            & ml64 /nologo /c /Zi /Cp $asmPath *>> $bl
-            if ($LASTEXITCODE -ne 0) { $ok = $false; break }
+            Push-Location $src
+            & ml64 /nologo /c /Zi /Cp "/Fo$work\$obj" (Split-Path $asmPath -Leaf) *>> $bl
+            $rc = $LASTEXITCODE
+            Pop-Location
+            if ($rc -ne 0) { $ok = $false; break }
         }
         if (-not $ok) {
             $results += [pscustomobject]@{ Program = $prog; Stage = 'assemble'; Detail = (Get-Content $bl -Raw) }
@@ -81,7 +84,7 @@ try {
 
         $exe = Join-Path $bin "$prog.exe"
         if ($target.entry) {
-            & ml64 /nologo "$($target.objs[0])" /link /subsystem:console "/entry:$($target.entry)" *>> $bl
+            & ml64 /nologo "$work\$($target.objs[0])" /link /subsystem:console "/out:$exe" "/entry:$($target.entry)" *>> $bl
         }
         else {
             $objPaths = $target.objs | ForEach-Object { Join-Path $work $_ }
@@ -101,8 +104,11 @@ try {
     foreach ($file in $single) {
         $prog = $file.BaseName
         $bl   = Join-Path $work "$prog.build.log"
-        & ml64 /nologo /c /Zi /Cp $file.FullName *>> $bl
-        if ($LASTEXITCODE -ne 0) {
+        Push-Location $src
+        & ml64 /nologo /c /Zi /Cp "/Fo$work\$prog.obj" $file.Name *>> $bl
+        $rc = $LASTEXITCODE
+        Pop-Location
+        if ($rc -ne 0) {
             $results += [pscustomobject]@{ Program = $prog; Stage = 'assemble'; Detail = (Get-Content $bl -Raw) }
             Write-Host "ASM FAIL: $prog"
             continue

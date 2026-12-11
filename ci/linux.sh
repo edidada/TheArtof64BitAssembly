@@ -34,7 +34,11 @@ record_fail() { # $1 = program, $2 = log file
 
 echo "== Building and running Gas samples from $src"
 
-for file in "$src"/*.s; do
+# The listings use '.include "regs.inc"', which Gas resolves relative to
+# the assembler's working directory, so assemble from inside the source tree.
+cd "$src"
+
+for file in *.s; do
   prog="$(basename "$file" .s)"
   case "$SKIP" in *" $prog "*) continue ;; esac
   grep -q 'asmMain' "$file" || continue
@@ -43,7 +47,7 @@ for file in "$src"/*.s; do
   total=$((total + 1))
   exe="$work/bin/$prog"
 
-  if ! gcc -o "$exe" -fno-pie -no-pie "$src/c.cpp" "$file" -lstdc++ \
+  if ! gcc -o "$exe" -fno-pie -no-pie c.cpp "$file" -lstdc++ \
         >"$work/$prog.build.log" 2>&1; then
     echo "BUILD FAIL: $prog"
     record_fail "$prog" "$work/$prog.build.log"
