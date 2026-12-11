@@ -30,8 +30,20 @@
   `listing16-4` 直接链接到 `asmMain` 入口。
 
 所有流水线都只用 GitHub Actions 的托管运行器构建和运行，本地不需要安装任何汇编工具链。
-片段型清单（无 `asmMain`/`getTitle`）、保留 MASM 语法的 Linux 文件、以及书中刻意
-制造故障的示例（如 `listing4-4`）不参与构建，原因写在 `ci/` 下对应的脚本里。
+片段型清单（无 `asmMain`/`getTitle`）、保留 MASM 语法的 Linux 文件、章节导语型清单
+（`listing3-0`、`listing6-0`、`listing7-0`）以及书中刻意制造故障的示例（如 `listing4-4`）
+不参与构建，原因写在 `ci/` 下对应的脚本里。
 
-运行阶段以 `ci/input.txt` 作为标准输入，检查程序正常退出并打印驱动程序的
-`Calling …` / `… terminated` 提示。
+运行阶段以 `ci/input.txt` 作为标准输入（个别菜单式示例用 `ci/inputs/<程序>.txt`），
+检查程序正常退出并打印驱动程序的 `Calling …` / `… terminated` 提示。当前结果：
+
+| 目录 | 编译 | 运行检查 | 仅编译 |
+| --- | --- | --- | --- |
+| `AoA1Linux/` | 56 个驱动式示例全部通过，另有 `hw.s`、`listing1-1.s` 两个纯系统调用示例 | 57 | `listing9-14`（`INT64_MIN` 边界在当前 glibc 上异常退出） |
+| `Aoa1WinNASM/` | 53 个全部通过 | 45 | 8 个，见 `ci/known-faults.txt` |
+| `ArtOfAsmV1/` | 111 个全部通过 | 83 | 28 个，见 `ci/benchmarks.txt` 与 `ci/known-faults.txt` |
+
+两份清单说明了不运行的原因：`ci/benchmarks.txt` 是计时基准（如 `listing11-3` 要跑
+40 亿 × 15 次循环）；`ci/known-faults.txt` 中列出的示例按书中的方式使 `printf` 调用前的
+`RSP` 偏离 16 字节边界 8 字节，当前 MSVC 的 UCRT 会以 `0xC0000005` 访问违例终止，
+`listing5-2` 则是书中“没有 RET 的过程”演示，本身就会崩溃。
