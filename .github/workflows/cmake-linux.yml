@@ -46,6 +46,7 @@ jobs:
       - name: Backtrace of failing samples
         if: failure()
         run: |
+          command -v gdb > /dev/null || sudo apt-get install -y gdb > /dev/null
           log=build/Testing/Temporary/LastTestsFailed.log
           test -f "$log" || exit 0
           while IFS=: read -r num name; do
