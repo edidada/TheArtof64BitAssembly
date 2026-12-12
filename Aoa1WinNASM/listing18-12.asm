@@ -20,7 +20,7 @@ nameSkip db "skipChars", 0
 nameTo   db "skipToChar", 0
 setSpace db " ", 0
 setDigit db "0123456789", 0
-setA     db "a", 0
+charA     db "a", 0
 
 section .data
 align 8
@@ -139,7 +139,7 @@ asmMain:
 
     lea rsi, [rel s3]
     xor eax, eax
-    lea rdi, [rel setA]
+    lea rdi, [rel charA]
     call skipChars
     lea rcx, [rel fmtSkip]
     lea rdx, [rel nameSkip]

@@ -6,6 +6,7 @@
 default rel
 bits 64
 
+%include "aoa15lib.inc"
 %include "aoa15data.inc"
 
 section .rodata

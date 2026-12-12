@@ -15,7 +15,7 @@ fmtSuf   db "isSuffix('%s','%s') = %d", 10, 0
 
 section .data
 align 8
-str      dq 32, 13, strBuf
+strDesc      dq 32, 13, strBuf
 strBuf   db "Hello, World!", 0
          times 18 db 0
 
@@ -99,41 +99,41 @@ asmMain:
     sub rsp, 48
 
     lea rdi, [rel pre1]
-    lea rsi, [rel str]
+    lea rsi, [rel strDesc]
     call isPrefix
     lea rcx, [rel fmtPre]
     mov rdx, [rel pre1+16]
-    mov r8, [rel str+16]
+    mov r8, [rel strDesc+16]
     mov r9d, eax
     xor eax, eax
     call printf
 
     lea rdi, [rel pre2]
-    lea rsi, [rel str]
+    lea rsi, [rel strDesc]
     call isPrefix
     lea rcx, [rel fmtPre]
     mov rdx, [rel pre2+16]
-    mov r8, [rel str+16]
+    mov r8, [rel strDesc+16]
     mov r9d, eax
     xor eax, eax
     call printf
 
     lea rdi, [rel suf1]
-    lea rsi, [rel str]
+    lea rsi, [rel strDesc]
     call isSuffix
     lea rcx, [rel fmtSuf]
     mov rdx, [rel suf1+16]
-    mov r8, [rel str+16]
+    mov r8, [rel strDesc+16]
     mov r9d, eax
     xor eax, eax
     call printf
 
     lea rdi, [rel suf2]
-    lea rsi, [rel str]
+    lea rsi, [rel strDesc]
     call isSuffix
     lea rcx, [rel fmtSuf]
     mov rdx, [rel suf2+16]
-    mov r8, [rel str+16]
+    mov r8, [rel strDesc+16]
     mov r9d, eax
     xor eax, eax
     call printf
