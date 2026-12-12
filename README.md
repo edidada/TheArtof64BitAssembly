@@ -42,6 +42,23 @@
 （`listing3-0`、`listing6-0`、`listing7-0`）以及书中刻意制造故障的示例（如 `listing4-4`）
 不参与构建，原因写在 `ci/` 下对应的脚本里。
 
+### 用 CMake 构建（`cmake-build` 分支）
+
+除 `ci/` 下的脚本外，Linux 与 NASM 两个目录也提供了 CMake 工程，根 `CMakeLists.txt` 用
+`add_subdirectory()` 按平台选入对应的示例树，每个可执行程序同时注册为一个 CTest 测试：
+
+```bash
+cmake -S . -B build          # Linux 上自动选 AoA1Linux，Windows 上自动选 Aoa1WinNASM
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
+
+也可以用 `-DAOA_TREE=AoA1Linux` / `-DAOA_TREE=Aoa1WinNASM` 显式指定。测试通过
+`cmake/RunSample.cmake` 运行程序：检查退出码、`c.cpp` 的 `… terminated` 提示，并按
+`ci/inputs/<程序>.txt` 或 `ci/input.txt` 提供标准输入；`ci/known-faults.txt` 与
+`ci/benchmarks.txt` 中的程序只编译不运行。对应的流水线是
+`.github/workflows/cmake-linux.yml` 与 `.github/workflows/cmake-win-nasm.yml`。
+
 运行阶段以 `ci/input.txt` 作为标准输入（个别菜单式示例用 `ci/inputs/<程序>.txt`），
 检查程序正常退出并打印驱动程序的 `Calling …` / `… terminated` 提示。当前结果：
 

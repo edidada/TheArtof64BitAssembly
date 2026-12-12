@@ -1,0 +1,58 @@
+name: CMake (Windows NASM)
+
+on:
+  push:
+    branches: [main, cmake-build]
+    paths:
+      - 'Aoa1WinNASM/**'
+      - 'CMakeLists.txt'
+      - 'cmake/**'
+      - 'ci/**'
+      - '.github/workflows/cmake-win-nasm.yml'
+  pull_request:
+    paths:
+      - 'Aoa1WinNASM/**'
+      - 'CMakeLists.txt'
+      - 'cmake/**'
+      - 'ci/**'
+      - '.github/workflows/cmake-win-nasm.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Configure, build and test with CMake
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up MSVC (cl, link)
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Ensure NASM is available
+        shell: pwsh
+        run: |
+          if (-not (Get-Command nasm -ErrorAction SilentlyContinue)) {
+            choco install nasm -y --no-progress
+            "$env:ProgramFiles\NASM" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          }
+          nasm -v
+
+      - name: Show toolchain
+        shell: pwsh
+        run: |
+          cmake --version | Select-Object -First 1
+          cl 2>&1 | Select-Object -First 1
+
+      - name: Configure
+        run: cmake -S . -B build -DAOA_TREE=Aoa1WinNASM -A x64
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure

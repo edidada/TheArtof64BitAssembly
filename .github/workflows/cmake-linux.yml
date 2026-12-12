@@ -1,0 +1,44 @@
+name: CMake (Linux Gas)
+
+on:
+  push:
+    branches: [main, cmake-build]
+    paths:
+      - 'AoA1Linux/**'
+      - 'CMakeLists.txt'
+      - 'cmake/**'
+      - 'ci/**'
+      - '.github/workflows/cmake-linux.yml'
+  pull_request:
+    paths:
+      - 'AoA1Linux/**'
+      - 'CMakeLists.txt'
+      - 'cmake/**'
+      - 'ci/**'
+      - '.github/workflows/cmake-linux.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Configure, build and test with CMake
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          cmake --version | head -n 1
+          gcc --version | head -n 1
+          as --version | head -n 1
+
+      - name: Configure
+        run: cmake -S . -B build -DAOA_TREE=AoA1Linux -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
