@@ -83,8 +83,9 @@ for file in *.s; do
   fi
 done
 
-# The two pure syscall programs do not use the C++ driver.
-for prog in hw listing1-1; do
+# The pure syscall programs (chapter 16 stands in for the Win32 API
+# versions) do not use the C++ driver and are linked without libc.
+for prog in hw listing1-1 listing16-1 listing16-4; do
   total=$((total + 1))
   if ! gcc -nostdlib -no-pie -o "$work/bin/$prog" "$src/$prog.s" \
         >"$work/$prog.build.log" 2>&1; then
