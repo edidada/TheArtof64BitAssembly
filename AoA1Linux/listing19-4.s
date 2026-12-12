@@ -214,6 +214,11 @@ asmMain:
             mov         %rsp, %rbp
             sub         $48, %rsp
 
+# CPUID overwrites EBX, which the SysV ABI requires us to preserve.
+# -16(%rbp) is an 8-byte slot so the whole register comes back.
+
+            mov         %rbx, -16(%rbp)
+
 # Does this CPU have POPCNT?  Leaf 1, ECX bit 23.
 
             mov         $1, %eax
@@ -286,5 +291,6 @@ asmMain:
             mov         -4(%rbp), %ecx
             call        l194_runSet
 
+            mov         -16(%rbp), %rbx
             leave
             ret

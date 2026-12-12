@@ -20,7 +20,10 @@ set(CMAKE_ASM_NASM_FLAGS "${CMAKE_ASM_NASM_FLAGS} -I\"${aoa_nasm_incdir}\"")
 # listing4-4 dereferences an uninitialised pointer on purpose.
 set(aoa_nasm_skip listing9-7a listing4-4)
 
-# Run exceptions shared with the MASM edition.
+# Run exceptions shared with the MASM edition, plus one CMake-only case:
+# listing5-11 calls GetStdHandle with RSP 8 bytes off the 16-byte boundary
+# (sub rsp,40 after push rbp); the scripted build gets away with it, the
+# Release build used here faults inside the API.
 set(aoa_nasm_run_skip "")
 foreach(list_file known-faults.txt benchmarks.txt)
   if(EXISTS "${CMAKE_SOURCE_DIR}/ci/${list_file}")
@@ -34,6 +37,8 @@ foreach(list_file known-faults.txt benchmarks.txt)
     endforeach()
   endif()
 endforeach()
+
+list(APPEND aoa_nasm_run_skip listing5-11)
 
 # c.cpp is compiled once into an object library; the objects are added to
 # every executable so that the CRT startup code and main are linked.

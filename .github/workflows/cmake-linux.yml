@@ -43,7 +43,7 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
 
-      - name: Backtrace of failing samples
+      - name: Output of failing samples
         if: failure()
         run: |
           log=build/Testing/Temporary/LastTestsFailed.log
