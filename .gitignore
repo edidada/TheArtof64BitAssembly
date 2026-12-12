@@ -9,3 +9,4 @@ bin/
 # macOS metadata shipped in the original archives
 .DS_Store
 __MACOSX/
+.idea/
