@@ -46,12 +46,11 @@ jobs:
       - name: Backtrace of failing samples
         if: failure()
         run: |
-          command -v gdb > /dev/null || sudo apt-get install -y gdb > /dev/null
           log=build/Testing/Temporary/LastTestsFailed.log
           test -f "$log" || exit 0
           while IFS=: read -r num name; do
             exe="build/bin/$name"
             test -x "$exe" || continue
             echo "=== $name ==="
-            timeout 20 gdb -q -batch -ex run -ex bt --args "$exe" < ci/input.txt 2>&1 | tail -n 25 || true
+            timeout 20 stdbuf -o0 -e0 "$exe" < ci/input.txt 2>&1 | tail -n 30 || true
           done < "$log"
