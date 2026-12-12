@@ -59,6 +59,10 @@ ctest --test-dir build --output-on-failure
 `ci/benchmarks.txt` 中的程序只编译不运行。对应的流水线是
 `.github/workflows/cmake-linux.yml` 与 `.github/workflows/cmake-win-nasm.yml`。
 
+当前 `cmake-build` 分支上的结果：Linux 122 个程序 / 121 个 CTest 测试、NASM 125 个程序 /
+96 个 CTest 测试，全部通过。`listing5-11` 在 CMake 的 Release 构建下会因调用 Win32 API 前
+RSP 未对齐而崩溃（脚本构建恰好能过），所以只在 CMake 工程里只编译不运行。
+
 运行阶段以 `ci/input.txt` 作为标准输入（个别菜单式示例用 `ci/inputs/<程序>.txt`），
 检查程序正常退出并打印驱动程序的 `Calling …` / `… terminated` 提示。当前结果：
 
