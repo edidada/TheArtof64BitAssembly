@@ -26,7 +26,7 @@ jobs:
     name: Configure, build and test with CMake
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up MSVC (cl, link)
         uses: ilammy/msvc-dev-cmd@v1
