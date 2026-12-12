@@ -30,7 +30,7 @@ jobs:
     name: Build and run MASM samples
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up MSVC (cl, link, ml64)
         uses: ilammy/msvc-dev-cmd@v1
