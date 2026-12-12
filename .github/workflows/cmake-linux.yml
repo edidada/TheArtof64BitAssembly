@@ -2,7 +2,7 @@ name: CMake (Linux Gas)
 
 on:
   push:
-    branches: [main, cmake-build]
+    branches: [cmake-build]
     paths:
       - 'AoA1Linux/**'
       - 'CMakeLists.txt'

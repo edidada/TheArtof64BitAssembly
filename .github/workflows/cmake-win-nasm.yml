@@ -2,7 +2,7 @@ name: CMake (Windows NASM)
 
 on:
   push:
-    branches: [main, cmake-build]
+    branches: [cmake-build]
     paths:
       - 'Aoa1WinNASM/**'
       - 'CMakeLists.txt'
