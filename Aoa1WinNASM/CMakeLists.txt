@@ -56,6 +56,7 @@ foreach(src IN LISTS nasm_sources)
   endif()
 
   add_executable(${name} "${src}")
+  set_target_properties(${name} PROPERTIES LINKER_LANGUAGE CXX)
   target_link_libraries(${name} PRIVATE aoa_driver)
   target_link_options(${name} PRIVATE /LARGEADDRESSAWARE:NO)
   set_target_properties(${name} PROPERTIES

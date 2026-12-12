@@ -41,6 +41,11 @@ asmMain:
             mov         %rsp, %rbp
             sub         $32, %rsp
 
+# CPUID overwrites EBX, which the SysV ABI requires us to preserve.
+# -24(%rbp) is an 8-byte slot so the whole register comes back.
+
+            mov         %rbx, -24(%rbp)
+
 # Leaf 0: vendor string and highest basic leaf.
 
             xor         %eax, %eax
@@ -91,5 +96,6 @@ asmMain:
             lea         fmtNo7, %rdi
             call        printf
 
-2:          leave
+2:          mov         -24(%rbp), %rbx
+            leave
             ret

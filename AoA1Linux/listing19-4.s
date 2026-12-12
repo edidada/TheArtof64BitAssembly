@@ -212,8 +212,7 @@ getTitle:
 asmMain:
             push        %rbp
             mov         %rsp, %rbp
-            push        %rbx
-            sub         $56, %rsp
+            sub         $48, %rsp
 
 # Does this CPU have POPCNT?  Leaf 1, ECX bit 23.
 
@@ -287,7 +286,5 @@ asmMain:
             mov         -4(%rbp), %ecx
             call        l194_runSet
 
-            add         $56, %rsp
-            pop         %rbx
             leave
             ret
