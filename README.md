@@ -21,12 +21,17 @@
 正文目录、代码分组以及每个示例清单的功能说明见 [`docs/书籍目录与代码功能.md`](docs/书籍目录与代码功能.md)；
 本机怎么编译、断点和单步怎么用，见 [`docs/本机调试指南.md`](docs/本机调试指南.md)。
 
+作者发布的 Linux 与 NASM 源码只到第 10 组，第 11–19 组原本只有 MASM 版。本仓库为这两个版本
+补写了同样的分组（Gas 版另含第 16 章的独立系统调用程序），三套代码现在覆盖相同的章节，
+逐条对应关系见上面的分组文档。
+
 ## 构建与测试
 
 三个目录各自独立，互不依赖：
 
 - Linux：`gcc -o <程序> -fno-pie -no-pie c.cpp <程序>.s -lstdc++`，
-  纯系统调用示例（`hw.s`、`listing1-1.s`）用 `gcc -nostdlib -no-pie` 单独链接。
+  纯系统调用示例（`hw.s`、`listing1-1.s`、`listing16-1.s`、`listing16-4.s`）用
+  `gcc -nostdlib -no-pie` 单独链接。
 - NASM：`nasm -Ov -f win64 <程序>.asm -o <程序>.obj`，再用 `cl` 与 `c.cpp` 链接。
 - MASM：单模块程序用 `ml64 /c` + `cl` 与 `c.cpp` 链接；多模块程序按书中
   `.mak` 文件给出的目标文件清单组装（清单见 `ci/masm-programs.json`），
@@ -42,8 +47,8 @@
 
 | 目录 | 编译 | 运行检查 | 仅编译 |
 | --- | --- | --- | --- |
-| `AoA1Linux/` | 56 个驱动式示例全部通过，另有 `hw.s`、`listing1-1.s` 两个纯系统调用示例 | 57 | `listing9-14`（`INT64_MIN` 边界在当前 glibc 上异常退出） |
-| `Aoa1WinNASM/` | 53 个全部通过 | 45 | 8 个，见 `ci/known-faults.txt` |
+| `AoA1Linux/` | 118 个驱动式示例 + 4 个纯系统调用示例（`hw`、`listing1-1`、`listing16-1`、`listing16-4`）全部通过 | 121 | `listing9-14`（`INT64_MIN` 边界在当前 glibc 上异常退出） |
+| `Aoa1WinNASM/` | 125 个全部通过 | 97 | 28 个，见 `ci/known-faults.txt` 与 `ci/benchmarks.txt` |
 | `ArtOfAsmV1/` | 111 个全部通过 | 83 | 28 个，见 `ci/benchmarks.txt` 与 `ci/known-faults.txt` |
 
 两份清单说明了不运行的原因：`ci/benchmarks.txt` 是计时基准（如 `listing11-3` 要跑
