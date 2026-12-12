@@ -1,0 +1,9 @@
+# listing15-5.mak
+#
+# nmake makefile for listing15-4 (NASM port, no clean target)
+
+listing15-4.exe: listing15-4.obj c.cpp
+	cl /nologo /O2 /Zi /utf-8 /EHa /Felisting15-4.exe c.cpp listing15-4.obj /link /LARGEADDRESSAWARE:NO
+
+listing15-4.obj: listing15-4.asm aoa15lib.inc aoa15proc.inc aoa15data.inc
+	nasm -f win64 -g -o listing15-4.obj listing15-4.asm
