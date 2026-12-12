@@ -42,3 +42,13 @@ jobs:
 
       - name: Test
         run: ctest --test-dir build --output-on-failure
+
+      - name: Backtrace of failing samples
+        if: failure()
+        run: |
+          for exe in build/bin/*; do
+            if ! "$exe" < ci/input.txt > /dev/null 2>&1; then
+              echo "=== $exe ==="
+              gdb -q -batch -ex run -ex bt --args "$exe" < ci/input.txt 2>&1 | tail -n 25 || true
+            fi
+          done

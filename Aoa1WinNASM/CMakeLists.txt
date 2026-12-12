@@ -35,8 +35,9 @@ foreach(list_file known-faults.txt benchmarks.txt)
   endif()
 endforeach()
 
-# c.cpp is compiled once and shared by every program.
-add_library(aoa_driver STATIC c.cpp)
+# c.cpp is compiled once into an object library; the objects are added to
+# every executable so that the CRT startup code and main are linked.
+add_library(aoa_driver OBJECT c.cpp)
 target_compile_options(aoa_driver PRIVATE /EHa /utf-8)
 
 file(GLOB nasm_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.asm")
@@ -55,9 +56,7 @@ foreach(src IN LISTS nasm_sources)
     continue()
   endif()
 
-  add_executable(${name} "${src}")
-  set_target_properties(${name} PROPERTIES LINKER_LANGUAGE CXX)
-  target_link_libraries(${name} PRIVATE aoa_driver)
+  add_executable(${name} "${src}" $<TARGET_OBJECTS:aoa_driver>)
   target_link_options(${name} PRIVATE /LARGEADDRESSAWARE:NO)
   set_target_properties(${name} PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
